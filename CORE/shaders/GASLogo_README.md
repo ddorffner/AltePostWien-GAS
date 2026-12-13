@@ -10,6 +10,7 @@ Die Ebene liegt über dem Content, aber außerhalb von `Blend`. Die Textur-Effek
 | `Mapping/VL.Viewports-Setup-GAS5.vl` | `Viewports-Rendering-GAS5-Logo`: Kopie von `Viewports-Rendering-GAS5` mit Logo-Overlay und Optimierungen, nur von `ClientRenderer-GAS5` genutzt |
 | `CORE/ClientRenderer-GAS5.vl` | Block „GAS Logo Layer“ rechts neben dem Content (ab ca. x 1400, y 1180) |
 | `Assets/Images/Logos/HPE/HPE-logo-full-clr-neg-rgb.png` | HPE-Logo, weiße Schrift, 2100 × 600 px |
+| `Assets/Images/Logos/HPE/HPE-logo-full-blk-rgb.png` | HPE-Logo komplett schwarz (auch das „E“), 2100 × 600 px |
 
 ## Funktionsweise
 
@@ -71,6 +72,9 @@ Bekannt bzw. vor Ort zu prüfen:
 |---|---|---|
 | `GASLogo-Opacity` | Float | 0 = aus, 1 = Logo voll. Die Überblendung läuft über einen Damper (`Fade Time` 1,5 s). |
 | `GASLogo-Variant` | Int | Index in die Variantentabelle, siehe unten |
+| `GASLogo-Width` | Float | Logobreite in Metern (Standard 3,2) |
+| `GASLogo-CenterA` | Vector2 | Logomitte Wand A (x, y), Standard 24,02 / 4,65 |
+| `GASLogo-CenterB` | Vector2 | Logomitte Wand B (x, y), Standard 24,02 / 4,65 |
 | `GASLogo-BypassWarp` | Bool | True (Standard) = Logo ungewarpt ins Fenster, False = Logo durch den Warp |
 
 Alle Bindings sind `InOut`: Die IOBoxen im Patch schreiben ebenfalls nach Redis.
@@ -83,13 +87,15 @@ Die Tabelle steht im Patch als zwei Spreads mit gleichem Index:
 |---|---|---|
 | 0 | Schwarz `0, 0, 0` | HPE weiß |
 | 1 | HPE-Anthrazit `#292D3A` (0.1608, 0.1765, 0.2275) | HPE weiß |
+| 2 | Rot `#B62124` (0.7137, 0.1294, 0.1412), Rotton der Blüten im Referenzbild | HPE schwarz |
 
 Für eine neue Variante in beiden Spreads einen Eintrag ergänzen. `#1D1F27` (0.1137, 0.1216, 0.1529) ist das dunklere HPE-Grau,
-falls `#292D3A` projiziert zu hell wirkt.
+falls `#292D3A` projiziert zu hell wirkt. Für Variante 2 ist `#792624` (0.4745, 0.149, 0.1412) der dunklere Wandton aus demselben Bild,
+mit schwarzem Logo aber deutlich kontrastärmer.
 
 ## Einmessen vor Ort
 
-Diese IOBoxen sind am Shader angeschlossen:
+Diese IOBoxen sind Startwerte der Redis-Channels (`GASLogo-Width`, `GASLogo-CenterA`, `GASLogo-CenterB`) und wirken auf beide Pfade (gewarpt und Bypass):
 
 - `Logo Width (m)`: Logobreite, Standard 3,2 m. Die Höhe folgt aus dem Seitenverhältnis der Datei.
 - `Logo Center A (z-)` / `Logo Center B (z+)`: Logomitte (x, y), Standard 24,02 / 4,65.
