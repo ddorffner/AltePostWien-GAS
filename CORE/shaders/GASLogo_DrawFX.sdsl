@@ -1,0 +1,149 @@
+[Summary("Projects a logo undistorted and centered onto the two end walls (Stirnseiten) of the restaurant, with a solid background color. Bypasses the Blend content effects. Coordinates are object space of Projection_Master.fbx, mesh index 5 (mesh_02_gastro).")]
+shader GASLogo_DrawFX : VS_PS_Base
+{
+    // Logo -------------------------------------------------------------------
+    stage Texture2D LogoTexture;
+
+    stage SamplerState LogoSampler
+    {
+        Filter = MIN_MAG_MIP_LINEAR;
+        AddressU = Clamp;
+        AddressV = Clamp;
+    };
+
+    // Hintergrund der Stirnseite (Variante: Schwarz, HPE-Anthrazit #292D3A, ...)
+    [Color]
+    stage float4 BackgroundColor = float4(0, 0, 0, 1);
+
+    // Gesamtdeckkraft der Ebene (Fade zwischen Content und Logo)
+    stage float Opacity = 1.0;
+
+    // Logobreite in Metern. Die Hoehe ergibt sich aus dem Seitenverhaeltnis der Textur.
+    stage float LogoWidth = 3.2;
+
+    // Logomitte (x, y) in Objektkoordinaten, je Stirnwand
+    // A = Stirnwand z- (z = -12.34), B = Stirnwand z+ (z = +13.14)
+    stage float2 LogoCenterA = float2(24.02, 4.65);
+    stage float2 LogoCenterB = float2(24.02, 4.65);
+
+    // Wandebenen (z in Objektkoordinaten) und Toleranz
+    stage float WallZA = -12.3396;
+    stage float WallZB = 13.1429;
+    stage float PlaneTolerance = 0.05;
+
+    // Sichtbarer Bereich je Wand (xMin, xMax, yMin, yMax), entspricht den Masken in GAS_Sidewalls (Blend.vl)
+    stage float4 RegionA = float4(20.51, 27.64, 0.63, 10.0);
+    stage float4 RegionB = float4(20.50, 27.03, 0.63, 10.0);
+
+    stage bool EnableA = true;
+    stage bool EnableB = true;
+
+    // Nur Flaechen beruecksichtigen, deren Normale entlang z zeigt (verhindert Streifen an Decke/Boden an der Wandkante)
+    stage bool UseNormals = true;
+    stage float NormalThreshold = 0.7;
+
+    // Falls das Logo auf der Wand spiegelverkehrt erscheint
+    stage bool MirrorX = false;
+
+    // Farbe
+    stage bool SRGBToLinear = false;
+
+    // Schiebt die Ebene in der Tiefe minimal nach vorne, damit sie unabhaengig von der Renderreihenfolge vor dem Content liegt
+    stage float DepthBias = 0.0002;
+
+    // 0 = aus, 1 = Raster (1 m / 10 cm, Mittelkreuz, Logorahmen), 2 = Weiss
+    stage int TestPattern = 0;
+
+    stream float3 LogoPosOS;
+    stream float3 LogoNormalOS;
+
+    override stage void VSMain()
+    {
+        streams.LogoPosOS = streams.Position.xyz / max(streams.Position.w, 1e-6);
+        streams.LogoNormalOS = streams.meshNormal;
+        streams.PositionWS = mul(streams.Position, World);
+
+        float4 sp = mul(streams.Position, WorldViewProjection);
+        sp.z -= DepthBias * sp.w;
+        streams.ShadingPosition = sp;
+    }
+
+    // 1, wenn das Fragment auf der Wand und im sichtbaren Bereich liegt
+    float OnWall(float3 p, float3 n, float wallZ, float4 region, bool enabled)
+    {
+        if (!enabled)
+            return 0;
+        if (abs(p.z - wallZ) > PlaneTolerance)
+            return 0;
+        if (UseNormals && abs(n.z) < NormalThreshold)
+            return 0;
+        if (p.x < region.x || p.x > region.y || p.y < region.z || p.y > region.w)
+            return 0;
+        return 1;
+    }
+
+    float GridLine(float coord, float spacing, float width)
+    {
+        float dist = abs(frac(coord / spacing + 0.5) - 0.5) * spacing;
+        return 1 - step(width * 0.5, dist);
+    }
+
+    override stage void PSMain()
+    {
+        float3 p = streams.LogoPosOS;
+        float3 n = normalize(streams.LogoNormalOS);
+
+        float onA = OnWall(p, n, WallZA, RegionA, EnableA);
+        float onB = OnWall(p, n, WallZB, RegionB, EnableB);
+
+        // Wand A schaut in +z, ein Betrachter im Raum sieht +x rechts. Wand B schaut in -z, dort ist -x rechts.
+        float2 center = onB > onA ? LogoCenterB : LogoCenterA;
+        float side = onB > onA ? -1.0 : 1.0;
+        if (MirrorX)
+            side = -side;
+
+        uint texW, texH;
+        LogoTexture.GetDimensions(texW, texH);
+        float aspect = texH > 0 ? (float)texW / (float)texH : 1.0;
+        float2 size = float2(LogoWidth, LogoWidth / aspect);
+
+        // metrische Koordinaten relativ zur Logomitte, x nach rechts, y nach oben
+        float2 m = float2((p.x - center.x) * side, p.y - center.y);
+        float2 uv = float2(m.x / size.x + 0.5, 0.5 - m.y / size.y);
+
+        // vor jeder Verzweigung sampeln (Gradienten)
+        float4 logo = LogoTexture.Sample(LogoSampler, uv);
+
+        float on = max(onA, onB);
+        float alpha = TestPattern > 0 ? on : on * saturate(Opacity);
+        if (alpha <= 0.0001)
+            discard;
+
+        float inside = (uv.x >= 0 && uv.x <= 1 && uv.y >= 0 && uv.y <= 1) ? 1.0 : 0.0;
+        logo.a *= inside;
+        if (SRGBToLinear)
+            logo.rgb = pow(max(logo.rgb, float3(0, 0, 0)), float3(2.2, 2.2, 2.2));
+
+        float3 col = lerp(BackgroundColor.rgb, logo.rgb, logo.a);
+
+        if (TestPattern == 2)
+        {
+            col = float3(1, 1, 1);
+        }
+        else if (TestPattern == 1)
+        {
+            float2 w = float2(p.x, p.y);
+            float fine = max(GridLine(w.x, 0.1, 0.01), GridLine(w.y, 0.1, 0.01));
+            float major = max(GridLine(w.x, 1.0, 0.04), GridLine(w.y, 1.0, 0.04));
+            float centerCross = max(1 - step(0.03, abs(m.x)), 1 - step(0.03, abs(m.y)));
+            float2 border = size * 0.5 - abs(m);
+            float frame = (min(border.x, border.y) > -0.03 && min(border.x, border.y) < 0.03) ? 1.0 : 0.0;
+            float3 wallColor = onB > onA ? float3(0.3, 0.5, 1) : float3(1, 0.3, 0.3);
+            col = lerp(col * 0.5, float3(0.3, 0.3, 0.3), fine);
+            col = lerp(col, wallColor, major);
+            col = lerp(col, float3(1, 1, 0), max(centerCross, frame));
+        }
+
+        streams.ColorTarget = float4(col, alpha);
+    }
+};
