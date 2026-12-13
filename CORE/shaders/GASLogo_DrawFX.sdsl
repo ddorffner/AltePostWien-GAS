@@ -42,6 +42,9 @@ shader GASLogo_DrawFX : VS_PS_Base
     stage bool UseNormals = true;
     stage float NormalThreshold = 0.7;
 
+    // false = nur Hintergrund zeichnen. Das Logo kommt dann ungewarpt aus Viewports-Rendering-GAS5 (GASLogo-BypassWarp)
+    stage bool DrawLogo = true;
+
     // Falls das Logo auf der Wand spiegelverkehrt erscheint
     stage bool MirrorX = false;
 
@@ -120,7 +123,7 @@ shader GASLogo_DrawFX : VS_PS_Base
             discard;
 
         float inside = (uv.x >= 0 && uv.x <= 1 && uv.y >= 0 && uv.y <= 1) ? 1.0 : 0.0;
-        logo.a *= inside;
+        logo.a *= inside * (DrawLogo ? 1.0 : 0.0);
         if (SRGBToLinear)
             logo.rgb = pow(max(logo.rgb, float3(0, 0, 0)), float3(2.2, 2.2, 2.2));
 
@@ -144,6 +147,7 @@ shader GASLogo_DrawFX : VS_PS_Base
             col = lerp(col, float3(1, 1, 0), max(centerCross, frame));
         }
 
-        streams.ColorTarget = float4(col, alpha);
+        // vormultipliziert (Stride AlphaBlend = One / InvSrcAlpha), sonst wird der Fade zu hell
+        streams.ColorTarget = float4(col * alpha, alpha);
     }
 };

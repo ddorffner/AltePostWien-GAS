@@ -1,0 +1,101 @@
+[Summary("Draws the GAS logo directly into the output window, AFTER the 2D warp (RemoteMapper), using the calibrated projector camera. No extra render target: one small quad per end wall. Used in Viewports-Rendering-GAS5 when GASLogo-BypassWarp is on.")]
+shader GASLogoOverlay_DrawFX : VS_PS_Base
+{
+    // Logo ---------------------------------------------------------------------
+    stage Texture2D LogoTexture;
+
+    stage SamplerState LogoSampler
+    {
+        Filter = MIN_MAG_MIP_LINEAR;
+        AddressU = Clamp;
+        AddressV = Clamp;
+    };
+
+    // 0 = unsichtbar (dann wird nichts gezeichnet)
+    stage float Opacity = 1.0;
+
+    // Logobreite in Metern, Hoehe aus dem Seitenverhaeltnis der Textur
+    stage float LogoWidth = 3.2;
+
+    // Logomitte (x, y) in Objektkoordinaten von Projection_Master.fbx, je Stirnwand
+    stage float2 LogoCenterA = float2(24.02, 4.65);
+    stage float2 LogoCenterB = float2(24.02, 4.65);
+
+    // Wandebenen (z in Objektkoordinaten)
+    stage float WallZA = -12.3396;
+    stage float WallZB = 13.1429;
+
+    stage bool EnableA = true;
+    stage bool EnableB = true;
+
+    // Falls das Logo spiegelverkehrt erscheint
+    stage bool MirrorX = false;
+
+    // Farbangleich an den gewarpten Pfad: 1 = unveraendert, 2.2 = dunkler, 0.4545 = heller
+    stage float Gamma = 1.0;
+
+    // Kalibrierte Projektorkamera (dieselben Matrizen wie die Szenen-RenderView des Projektors)
+    stage float4x4 ProjectorView;
+    stage float4x4 ProjectorProjection;
+
+    stream float2 LogoUV;
+    stream float4 ProjectorClip;
+
+    // Mesh: PlaneMesh (Size 1, Normal UpZ, Generate Back Face). Vorderseite = Wand A, Rueckseite = Wand B.
+    // World = dieselbe Transformation wie der QuadRenderer, der die Projektortextur ins Fenster zeichnet.
+    override stage void VSMain()
+    {
+        float2 local = streams.Position.xy / max(streams.Position.w, 1e-6);
+        bool wallB = streams.meshNormal.z < 0;
+
+        float2 center = wallB ? LogoCenterB : LogoCenterA;
+        float wallZ = wallB ? WallZB : WallZA;
+        // Wand A schaut in +z (Betrachter sieht +x rechts), Wand B in -z (-x rechts)
+        float side = wallB ? -1.0 : 1.0;
+
+        uint texW, texH;
+        LogoTexture.GetDimensions(texW, texH);
+        float aspect = texH > 0 ? (float)texW / (float)texH : 1.0;
+        float2 size = float2(LogoWidth, LogoWidth / aspect);
+
+        float3 wallPos = float3(center.x + side * local.x * size.x, center.y + local.y * size.y, wallZ);
+        float4 clip = mul(mul(float4(wallPos, 1), ProjectorView), ProjectorProjection);
+        streams.ProjectorClip = clip;
+
+        float u = local.x + 0.5;
+        if (MirrorX)
+            u = 1.0 - u;
+        streams.LogoUV = float2(u, 0.5 - local.y);
+
+        // Projektor-NDC (-1..1) -> lokale Koordinaten des Projektor-Quads im Fenster (-0.5..0.5).
+        // Mit w multipliziert, damit die Perspektive des Projektors erhalten bleibt.
+        float4 q = float4(clip.x * 0.5, clip.y * 0.5, 0, clip.w);
+        float4 sp = mul(q, WorldViewProjection);
+
+        bool enabled = (wallB ? EnableB : EnableA) && Opacity > 0.0001;
+        if (!enabled)
+            sp = float4(4, 4, 0.5, 1); // ausserhalb des Bildes -> wird verworfen
+
+        streams.ShadingPosition = sp;
+    }
+
+    override stage void PSMain()
+    {
+        float4 logo = LogoTexture.Sample(LogoSampler, streams.LogoUV);
+
+        // nur innerhalb des eigenen Projektorbildes zeichnen (nicht in die Nachbarhaelfte des Fensters)
+        float4 c = streams.ProjectorClip;
+        float2 ndc = c.xy / c.w;
+        if (c.w <= 0 || abs(ndc.x) > 1 || abs(ndc.y) > 1)
+            discard;
+
+        float a = logo.a * saturate(Opacity);
+        if (a <= 0.002)
+            discard;
+
+        float3 rgb = pow(max(logo.rgb, float3(0, 0, 0)), float3(Gamma, Gamma, Gamma));
+
+        // vormultipliziert (Stride AlphaBlend = One / InvSrcAlpha)
+        streams.ColorTarget = float4(rgb * a, a);
+    }
+};

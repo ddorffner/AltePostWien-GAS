@@ -8507,9 +8507,9 @@
             <Pin Id="U5Pvx5SlM3pPiNFDbMDLyc" Name="Result" Kind="OutputPin" />
           </Node>
           <Node Bounds="38,2009,778,19" Id="J0a52zggOzRMCEnGSI2QQA">
-            <p:NodeReference LastCategoryFullName="Main" LastDependency="VL.Viewports-Setup-NEW.vl">
+            <p:NodeReference LastCategoryFullName="Main" LastDependency="VL.Viewports-Setup-GAS5.vl">
               <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
-              <Choice Kind="ProcessAppFlag" Name="Viewports-Rendering-GAS5" />
+              <Choice Kind="ProcessAppFlag" Name="Viewports-Rendering-GAS5-Logo" />
             </p:NodeReference>
             <Pin Id="IUZuJpLjNaWPP8QNLGnfak" Name="Node Context" Kind="InputPin" IsHidden="true" />
             <Pin Id="PEEtCr1Yy68N9ivFpK5vUp" Name="RedisIP" Kind="InputPin" />
@@ -8523,6 +8523,12 @@
             <Pin Id="KB17lZfGDL3PkwUQrEOVuI" Name="Far" Kind="InputPin" />
             <Pin Id="MYxu0Pw8xBMLNZokDVrLEm" Name="SoftedgeEntities" Kind="InputPin" />
             <Pin Id="QvUWT4gHbJgLpXutnX2w1M" Name="Lightness" Kind="InputPin" />
+            <Pin Id="OjKjt7yoU5NOwKPfvVEdmL" Name="Logo Texture" Kind="InputPin" />
+            <Pin Id="SYPbtWb3punRZpIzUQtQc5" Name="Logo Opacity" Kind="InputPin" />
+            <Pin Id="SKE7SWu0Rnu7LXS68jMSth" Name="Logo Bypass Warp" Kind="InputPin" />
+            <Pin Id="B4QK1nhJncxLSSbGmnCu1P" Name="Logo Width" Kind="InputPin" />
+            <Pin Id="CVbUfj1Tcf7NSAYCkBq0dk" Name="Logo Center A" Kind="InputPin" />
+            <Pin Id="Bonp3bzxht8dDI6NonZoMQ" Name="Logo Center B" Kind="InputPin" />
             <Pin Id="OMOWBS91rWhOLchs2L9szb" Name="ShadingType" Kind="OutputPin" />
           </Node>
           <Node Bounds="-156,1950,122,19" Id="Mzc6cHA4CgmP166uTHF0eV">
@@ -10868,6 +10874,7 @@
             <Pin Id="LA3JrCCyFflLBsWYxaHqX1" Name="SRGBTo Linear" Kind="InputPin" />
             <Pin Id="BDiA7iRi8YNNhfutqduyfX" Name="Depth Bias" Kind="InputPin" />
             <Pin Id="JCEMzWuUbgR8jmT2QSHUhm" Name="Test Pattern" Kind="InputPin" />
+            <Pin Id="NMHSkf5MScKfhj6cM3kdSX" Name="Draw Logo" Kind="InputPin" />
             <Pin Id="F0WCdqy3xDxfDvNjAnRF3k" Name="World" Kind="InputPin" />
             <Pin Id="RPrPdaEdeu13D8pjmWNVO3" Name="Parameter Setter" Kind="InputPin" />
             <Pin Id="JVkszz1wfj85nTMcW9E15q" Name="Output" Kind="OutputPin" />
@@ -10935,6 +10942,95 @@
             <Pin Id="HodhAxf6XX0mqrdXmcgQTh" Name="Name" Kind="InputPin" />
             <Pin Id="A6WBLpoOdXAzQ0KNcTO5kJ" Name="Enabled" Kind="InputPin" />
             <Pin Id="Q5E4JwNuNSIeYC8BdUZ1dT" Name="Output" Kind="OutputPin" />
+          </Node>
+          <Pad Id="A4SWfnAMUiwZ1ozAZBo8Uf" Bounds="1860,1240,300,36" ShowValueBox="true" isIOBox="true" Value="GASLogo-BypassWarp (True = Logo ungewarpt direkt ins Ausgabefenster, Viewports-Rendering-GAS5; der Hintergrund bleibt im gewarpten Pfad)">
+            <p:TypeAnnotation>
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+            <p:ValueBoxSettings>
+              <p:fontsize p:Type="Int32">9</p:fontsize>
+              <p:stringtype p:Assembly="VL.Core" p:Type="VL.Core.StringType">Comment</p:stringtype>
+            </p:ValueBoxSettings>
+          </Pad>
+          <Pad Id="XO6YdbvmmtfTXkBbfXQUOX" Comment="Key" Bounds="1880,1280,110,15" ShowValueBox="true" isIOBox="true" Value="GASLogo-BypassWarp">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="String" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Pad Id="BFXnl0KhIfvYiDtazxbsKT" Comment="BypassWarp" Bounds="1950,1305,35,15" ShowValueBox="true" isIOBox="true" Value="True">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Boolean" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="1900,1330,53,19" Id="AWZak0YHZcP1h0AiU5nLoD">
+            <p:NodeReference LastCategoryFullName="Reactive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Reactive" NeedsToBeDirectParent="true" />
+              <Choice Kind="ProcessAppFlag" Name="Channel" />
+            </p:NodeReference>
+            <Pin Id="VHrYTzfR7wQWyUOhI8UoNN" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="FGM4rQhShl0LPBmxXDu8BT" Name="Initial Value" Kind="InputPin" IsHidden="true" />
+            <Pin Id="Za1Z7e4JHALKsCprDuRBCb" Name="Value" Kind="InputPin" />
+            <Pin Id="CiVJAEdMHnOsinyZz0aj27" Name="Output" Kind="OutputPin" />
+            <Pin Id="HGvFmIqPM6LAMQcDZIwUQJ" Name="Value" Kind="OutputPin" />
+            <Pin Id="NgzMObtiwMSxY3yoLHzI4I" Name="Author" Kind="InputPin" IsHidden="true" />
+          </Node>
+          <Node Bounds="1860,1370,165,19" Id="TCZDoz4SSWc6g70dL1DueS">
+            <p:NodeReference LastCategoryFullName="IO.Redis" LastDependency="VL.IO.Redis.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <CategoryReference Kind="Category" Name="Redis" NeedsToBeDirectParent="true" />
+              <Choice Kind="ProcessNode" Name="BindToRedis" />
+            </p:NodeReference>
+            <Pin Id="SkVTgLiTpT7HdSuJMbX0MT" Name="Node Context" Kind="InputPin" IsHidden="true" />
+            <Pin Id="IePsVke0yIU0vsVl2lwtoS" Name="Client" Kind="InputPin" />
+            <Pin Id="Z1bjCvqp1JBw7OAMusRoNp" Name="Input" Kind="InputPin" />
+            <Pin Id="DQhlywbtgoVsu0IqM1MMFY" Name="Key" Kind="InputPin" />
+            <Pin Id="UH6h0YW1iLKwjCZWWl5uad" Name="Binding Direction" Kind="InputPin" DefaultValue="InOut" />
+            <Pin Id="WcvRcKF9ZDDPJCJ3cqeUTb" Name="Initialization" Kind="InputPin" />
+            <Pin Id="OTyZYuSs7DtETJEuLKiB3N" Name="Collision Handling" Kind="InputPin" DefaultValue="None" />
+            <Pin Id="TG9IJ9YxK3pEAv4YQfWjzk" Name="Serialization Format" Kind="InputPin" />
+            <Pin Id="Rr0gGXB9k9UDsVVmvPeKKw" Name="Expiry" Kind="InputPin" />
+            <Pin Id="LCUY69E3iKsgpshDyi4YM2" Name="When" Kind="InputPin" />
+          </Node>
+          <Node Bounds="1860,1640,37,19" Id="GvdAKrqv18qsK5S42o4Adc">
+            <p:NodeReference LastCategoryFullName="Primitive.Boolean" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="NOT" />
+            </p:NodeReference>
+            <Pin Id="UKX6QdRuZ2OchPPAtEBRQz" Name="Input" Kind="StateInputPin" />
+            <Pin Id="EPlFp9mP0d0Md9dEhRlqTs" Name="Output" Kind="StateOutputPin" />
+          </Node>
+          <Pad Id="ZKj1m1SpI8fb0ttemi4rdg" Bounds="1640,1725,45,15" ShowValueBox="true" isIOBox="true" Value="0.001">
+            <p:TypeAnnotation LastCategoryFullName="Primitive" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="TypeFlag" Name="Float32" />
+            </p:TypeAnnotation>
+          </Pad>
+          <Node Bounds="1600,1745,25,19" Id="JVDEfYByzc5wM4cVwN67cz">
+            <p:NodeReference LastCategoryFullName="Math" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="&gt;" />
+            </p:NodeReference>
+            <Pin Id="GHAwpTmt3VK3cPqJ1BpbUN" Name="Input" Kind="InputPin" />
+            <Pin Id="KEpADDKg772VCh7xWymky6" Name="Input 2" Kind="InputPin" />
+            <Pin Id="C3RAt5x9yEwdMNaanFCNLG" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="1680,1745,25,19" Id="UJef3KGB3YhBAuU6vZe7KF">
+            <p:NodeReference LastCategoryFullName="Math" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="&gt;" />
+            </p:NodeReference>
+            <Pin Id="Xdyh2SyNF0fBZTozkKySIw" Name="Input" Kind="InputPin" />
+            <Pin Id="YoxlCieh1k3ox0hfzLNEWn" Name="Input 2" Kind="InputPin" />
+            <Pin Id="Y1tkkXmDkFZR25PojY04qa" Name="Result" Kind="OutputPin" />
+          </Node>
+          <Node Bounds="1600,1775,37,19" Id="GE9RT7Ousg4PS3s77V5Dwb">
+            <p:NodeReference LastCategoryFullName="Primitive.Boolean" LastDependency="VL.CoreLib.vl">
+              <Choice Kind="NodeFlag" Name="Node" Fixed="true" />
+              <Choice Kind="OperationCallFlag" Name="OR" />
+            </p:NodeReference>
+            <Pin Id="XjoZQO87hNzLsVFoPldD5V" Name="Input" Kind="StateInputPin" />
+            <Pin Id="PvQaXaQVR6mmloLs4aLeKw" Name="Input 2" Kind="InputPin" />
+            <Pin Id="UoQ37tvGMhf8iy608twCeZ" Name="Output" Kind="StateOutputPin" />
           </Node>
         </Canvas>
         <Patch Id="GbQ0fSraky7Nx4gD2UydKO" Name="Create" ParticipatingElements="Hur4um7hZ3tONvTVL0lWIx,LOabilARYEZMIzFAczZeds,Ntg36zhZASHNW5t9bWUqYp,NUSj55ETRoRM8XudxWne4x,RmMT887iltvOFLN8ZcjMx5,N6NT8inked4MDF02GCxtL2,I3KP8Jx36XXL2ZGZzy4aXp,DNdclRREtzoPvlCPUvQ7Lg,ER68lpVeW3kL11S4X5qTW0,MON9tN3fS7eP7QNdyVIimg,Gjgp40rxyzCOtmzkDHrEXd,DYMmOW5mvWUPqeU1z2tonf,RMk0dGs5TCELZn5UtnKJTV" />
@@ -11358,6 +11454,24 @@
         <Link Id="FXohe5hZ2mCK8K0piMeIPX" Ids="UV2EkRaAWrHMD8pE9ku8E7,Z1O7wP3hNMXJTC400ffS7E" />
         <Link Id="QNUAXqy5vD1JcWXCUlkjvA" Ids="NlgsYl9takUqcr6I15QVfm,Jk7f7qfRZe6iJv58jNOwsi" />
         <Link Id="G2Nu2wY8KOVsUTUuEbRIA5" Ids="Q5E4JwNuNSIeYC8BdUZ1dT,FpMvzuT1nwAN39yqCHfraE" />
+        <Link Id="KsMmly7bHlXkg5bbbTiipa" Ids="BFXnl0KhIfvYiDtazxbsKT,Za1Z7e4JHALKsCprDuRBCb" />
+        <Link Id="DlxWNpYHJFkkD3jMTsFCKe" Ids="CiVJAEdMHnOsinyZz0aj27,Z1bjCvqp1JBw7OAMusRoNp" />
+        <Link Id="PyoZ769M1Wo4ijbrox9g51" Ids="XO6YdbvmmtfTXkBbfXQUOX,DQhlywbtgoVsu0IqM1MMFY" />
+        <Link Id="EFsKConwaVChlrd2HA8wFi" Ids="K8JhbLL0fcNOqRSg04toax,IePsVke0yIU0vsVl2lwtoS" />
+        <Link Id="JsFQWaDOT04Ai1qRmSaT4Q" Ids="HGvFmIqPM6LAMQcDZIwUQJ,UKX6QdRuZ2OchPPAtEBRQz" />
+        <Link Id="Fk4jKENh3Oboc90qi8HFOu" Ids="EPlFp9mP0d0Md9dEhRlqTs,NMHSkf5MScKfhj6cM3kdSX" />
+        <Link Id="MCgPkT7vOPAaAXJxnilNFq" Ids="UMXqXzbpz74VleAchn6HlS,GHAwpTmt3VK3cPqJ1BpbUN" />
+        <Link Id="RM0Xu91G65n65n9u4gVspG" Ids="ZKj1m1SpI8fb0ttemi4rdg,KEpADDKg772VCh7xWymky6" />
+        <Link Id="C4uhaga6CiJmwZWTQfgF7U" Ids="DUDunrnRNkKpduwSxmxixV,Xdyh2SyNF0fBZTozkKySIw" />
+        <Link Id="XJCvZ783ayPyzmeX4klW0j" Ids="C3RAt5x9yEwdMNaanFCNLG,XjoZQO87hNzLsVFoPldD5V" />
+        <Link Id="F5Soigr38ka8VN0kfbj5Mo" Ids="Y1tkkXmDkFZR25PojY04qa,PvQaXaQVR6mmloLs4aLeKw" />
+        <Link Id="QuHnvQn3yfr0n5zVJgrQjj" Ids="UoQ37tvGMhf8iy608twCeZ,V58uJJFGu0rRfwWXQYGfe3" />
+        <Link Id="ZNzq2ONA9EniZctiOCrGz9" Ids="QSRtp9jQs415MAI7sphGDx,OjKjt7yoU5NOwKPfvVEdmL" />
+        <Link Id="TPTBTq9i11c1IvyLIDD55d" Ids="UMXqXzbpz74VleAchn6HlS,SYPbtWb3punRZpIzUQtQc5" />
+        <Link Id="Hl4rjqNiW3K6Tqs6BoJPsu" Ids="HGvFmIqPM6LAMQcDZIwUQJ,SKE7SWu0Rnu7LXS68jMSth" />
+        <Link Id="QQIR7p1nnAA9fKKUsV4Nh3" Ids="ZzNeYpUCBwiUluQzMmja2N,B4QK1nhJncxLSSbGmnCu1P" />
+        <Link Id="KVoYbuJRZV3saMHByI2OS5" Ids="YnvML67AOVgiw58ubEv5de,CVbUfj1Tcf7NSAYCkBq0dk" />
+        <Link Id="JJg2kL3Kz0KeLgXGcMzt1s" Ids="I5ABXxqzBWQjgvHiFju3Ev,Bonp3bzxht8dDI6NonZoMQ" />
       </Patch>
     </Node>
   </Patch>
@@ -11376,4 +11490,5 @@
   <DocumentDependency Id="Kssq23Zk9qWM7KDeZtj1s1" Location="../WatchDog-AltePost/WatchDog.vl" />
   <NugetDependency Id="Nyy0DpvwpOxLsWbkIEpO6a" Location="VL.OpenEXR" Version="0.4.1" />
   <DocumentDependency Id="J3xXkkir3TIM3dzxSD0zFH" Location="../Mapping/VL.Viewports-Setup-NEW.vl" />
+  <DocumentDependency Id="LIJ3Uq4fuC5c2FjJWysXcm" Location="../Mapping/VL.Viewports-Setup-GAS5.vl" />
 </Document>
