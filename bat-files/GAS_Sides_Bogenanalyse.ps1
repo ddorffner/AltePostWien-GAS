@@ -22,14 +22,23 @@ param(
     [int]$Width = 480,          # Analyse-Aufloesung (32:9)
     [int]$Height = 135,
     [int]$BlurRadius = 3,       # Glaettung in Analyse-Pixeln
-    [double]$Threshold = 0.15   # "hell" = ueber 15 % der Bildhelligkeit (95. Perzentil)
+    [double]$Threshold = 0.15,  # "hell" = ueber 15 % der Bildhelligkeit (95. Perzentil)
+    [switch]$NoPause
 )
 
 # System.Drawing + Add-Type laufen zuverlaessig in Windows PowerShell 5.1
 if ($PSVersionTable.PSEdition -eq 'Core') {
     Write-Host "Starte in Windows PowerShell neu ..."
-    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Root $Root -Out $Out -FileName $FileName `
-        -Width $Width -Height $Height -BlurRadius $BlurRadius -Threshold $Threshold
+    $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $PSCommandPath)
+    $a += "-Root", ([string]::Format([Globalization.CultureInfo]::InvariantCulture, "{0}", $Root))
+    $a += "-Out", ([string]::Format([Globalization.CultureInfo]::InvariantCulture, "{0}", $Out))
+    $a += "-FileName", ([string]::Format([Globalization.CultureInfo]::InvariantCulture, "{0}", $FileName))
+    $a += "-Width", ([string]::Format([Globalization.CultureInfo]::InvariantCulture, "{0}", $Width))
+    $a += "-Height", ([string]::Format([Globalization.CultureInfo]::InvariantCulture, "{0}", $Height))
+    $a += "-BlurRadius", ([string]::Format([Globalization.CultureInfo]::InvariantCulture, "{0}", $BlurRadius))
+    $a += "-Threshold", ([string]::Format([Globalization.CultureInfo]::InvariantCulture, "{0}", $Threshold))
+    if ($NoPause) { $a += "-NoPause" }
+    & powershell.exe @a
     exit $LASTEXITCODE
 }
 
@@ -331,6 +340,13 @@ public static class GasArch
 }
 '@
 
+trap {
+    Write-Host ""
+    Write-Host "FEHLER: $($_.Exception.Message)" -ForegroundColor Red
+    if (-not $NoPause) { Read-Host "Enter druecken zum Schliessen" | Out-Null }
+    exit 1
+}
+
 Add-Type -TypeDefinition $code -ReferencedAssemblies System.Drawing -Language CSharp
 
 if (-not (Test-Path $Root)) { throw "Ordner nicht gefunden: $Root" }
@@ -344,3 +360,4 @@ Write-Host "Gruppen (IoU = Uebereinstimmung der Bilder mit der Form ihrer Gruppe
 Write-Host $summary
 Write-Host "Ergebnisse: $Out"
 Write-Host "  uebersicht.png, kontur_vergleich.png, gruppe_*.png, gruppen.csv, bilder.csv"
+if (-not $NoPause) { Invoke-Item $Out; Write-Host ""; Read-Host "Enter druecken zum Schliessen" | Out-Null }
