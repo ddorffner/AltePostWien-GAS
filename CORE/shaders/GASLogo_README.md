@@ -107,3 +107,19 @@ Weitere Parameter am Shader-Node (im Inspektor oder als Pin einblenden): `Enable
 
 `GASLogoOverlayShader` (in `Viewports-Rendering-GAS5-Logo`, Fenster-Schleife): `Mirror X`, `Enable A/B`, `Wall ZA/ZB`, `Gamma`.
 Breite und Mitten kommen über die Eingänge `Logo Width` / `Logo Center A` / `Logo Center B` aus denselben IOBoxen wie oben.
+
+
+## Stirnseiten-Content: Bildskalierung je Wand (`BLEND/Blend.vl`)
+
+Die KI-Bilder der Stirnseiten enthalten einen fest gemalten Bogenausschnitt (aus den Normal-Maps `GAS_LEFT`/`GAS_RIGHT`).
+Passt er nicht zum Maskenbogen der echten Wand, steht am Bogen eine dunkle Kante. Korrektur pro Bildhälfte in
+`ProjectJointUVs (GAS,SideWalls)` (nur GAS5 nutzt `GAS_Sidewalls`):
+
+| IOBox | Wirkung |
+|---|---|
+| `Scale linke Bildhälfte (View 0)` / `Scale rechte Bildhälfte (View 1)` | > 1 zieht das Bild auf der Wand größer (X/Y getrennt) |
+| `Offset linke …` / `Offset rechte …` | verschiebt das Bild: +X nach rechts, +Y nach oben (Bildanteile) |
+| `UV Center` | Drehpunkt der Skalierung, Standard 0.5, 0.5 |
+
+Neutral: Scale `1, 1`, Offset `0, 0`. Formel im Shader: `uv' = (uv - Center) / Scale + Center - Offset`.
+Projektoren, Kalibrierung und Masken bleiben unverändert. Werte nach dem Einstellen in `Blend.vl` speichern.
