@@ -9,7 +9,7 @@
   beiden mit weichem Verlauf (Smoothstep) gemischt. Direkt an der Mitte stehen beide je 50 %, an den
   Bandraendern ist das Bild unveraendert.
 
-  Die Originale werden nicht veraendert. Ausgabe (Standard C:\asset-gas-03\Image_SidesUebergang):
+  Die Originale werden nicht veraendert. Ausgabe (Standard C:\_Backup_Asset-GAS-03\Image_SidesUebergang):
     <Ordner>\GAS_SIDES_Color.png   ueberblendete Kopie
     _vorschau\<Ordner>.jpg         oben Original, unten Ergebnis (Ausschnitt um die Mitte)
 
@@ -23,7 +23,7 @@
 #>
 param(
     [string]$Root = "C:\asset-gas-03\Image",
-    [string]$Out = "C:\asset-gas-03\Image_SidesUebergang",
+    [string]$Out = "C:\_Backup_Asset-GAS-03\Image_SidesUebergang",
     [string]$FileName = "GAS_SIDES_Color.png",
     [string[]]$Only = @(),          # nur diese Ordner (Platzhalter * erlaubt)
     [int]$Breite = 480,             # Breite des Mischbereichs je Seite der Mitte in px

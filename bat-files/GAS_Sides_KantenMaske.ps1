@@ -28,7 +28,7 @@
     powershell -ExecutionPolicy Bypass -File .\GAS_Sides_KantenMaske.ps1 -Groups "B,C,D" -Ramp 0.15
 #>
 param(
-    [string]$MaskDir = "C:\asset-gas-03\Image_SidesGefuellt\_gruppenmasken",
+    [string]$MaskDir = "C:\_Backup_Asset-GAS-03\Image_SidesGefuellt\_gruppenmasken",
     [string]$Out = (Join-Path (Split-Path $PSScriptRoot -Parent) "Assets\Masks"),
     [string]$Root = "C:\asset-gas-03\Image",
     [string]$FileName = "GAS_SIDES_Color.png",

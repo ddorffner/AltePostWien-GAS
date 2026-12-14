@@ -22,7 +22,7 @@
   wie ein Rahmen. Deshalb nur ausgewaehlte Bilder mit -Only fuellen. Ohne -Only laeuft nur -NurAnalyse
   (oder ausdruecklich -Alle).
 
-  Die Originale werden nicht veraendert. Ausgabe (Standard C:\asset-gas-03\Image_SidesErweitert):
+  Die Originale werden nicht veraendert. Ausgabe (Standard C:\_Backup_Asset-GAS-03\Image_SidesErweitert):
     <Ordner>\GAS_SIDES_Color.png   erweiterte Kopie (nur fuer Bilder, bei denen etwas gefuellt wurde)
     _vorschau\<Ordner>.jpg         oben Original, Mitte Ergebnis, unten Fuellbereich tuerkis markiert
     protokoll.csv                  je Bild und Haelfte: Rahmenanteil, Rauigkeit, Status
@@ -38,7 +38,7 @@
 #>
 param(
     [string]$Root = "C:\asset-gas-03\Image",
-    [string]$Out = "C:\asset-gas-03\Image_SidesErweitert",
+    [string]$Out = "C:\_Backup_Asset-GAS-03\Image_SidesErweitert",
     [string]$FileName = "GAS_SIDES_Color.png",
     [string[]]$Only = @(),          # nur diese Ordner (Platzhalter * erlaubt)
     [double]$DarkMax = 0.30,        # Rahmen: lokale Helligkeit (staerkster Farbkanal, 0..1) unter diesem Wert ...

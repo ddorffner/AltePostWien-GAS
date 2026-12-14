@@ -15,7 +15,7 @@
     3. Jeder Pixel im Fuellbereich bekommt den Pixel, der an der naechsten Motivkante gespiegelt liegt.
        An der Kante ist der Uebergang dadurch nahtlos.
 
-  Die Originale werden nicht veraendert. Ausgabe (Standard C:\asset-gas-03\Image_SidesGefuellt):
+  Die Originale werden nicht veraendert. Ausgabe (Standard C:\_Backup_Asset-GAS-03\Image_SidesGefuellt):
     <Ordner>\GAS_SIDES_Color.png   gefuellte Kopie
     _vorschau\<Ordner>.png         oben Original, Mitte gefuellt, unten Fuellbereich rot markiert
     _gruppenmasken\gruppe_<X>.png  Bogenform je Gruppe (hell = in vielen Bildern Motiv)
@@ -28,7 +28,7 @@
 #>
 param(
     [string]$Root = "C:\asset-gas-03\Image",
-    [string]$Out = "C:\asset-gas-03\Image_SidesGefuellt",
+    [string]$Out = "C:\_Backup_Asset-GAS-03\Image_SidesGefuellt",
     [string]$FileName = "GAS_SIDES_Color.png",
     [string[]]$Only = @(),          # nur diese Ordner (Platzhalter * erlaubt); Gruppenmasken nutzen trotzdem alle Bilder
     [double]$GroupThreshold = 0.5,  # Gruppenmaske: Anteil der Bilder mit Motiv an der Stelle
