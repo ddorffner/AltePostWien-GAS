@@ -48,6 +48,25 @@ Für organischen Content fällt das nicht auf, ein Logo wird davon aber sichtbar
 
 Mit False ist alles wie vorher: Das Logo läuft mit durch den Warp.
 
+### Formkorrektur (`GASLogo-WarpA/B-L/M/R`)
+
+Weil der Bypass nur der 3D-Kalibrierung folgt, zeigt das Logo deren Restfehler (leichte Schräge, Trapez, Krümmung),
+den der Mapper-Warp sonst ausgleicht. Dafür gibt es je Wand drei Stützpunkte an Ober- und Unterkante des Logos:
+
+| Key (Redis, Vector4) | Stützpunkt |
+|---|---|
+| `GASLogo-WarpA-L` / `-M` / `-R` | Wand A (z−): links / Mitte / rechts |
+| `GASLogo-WarpB-L` / `-M` / `-R` | Wand B (z+): links / Mitte / rechts |
+
+- Wert = **(oben x, oben y, unten x, unten y) in Zentimetern** auf der Wand. x = nach rechts, y = nach oben, so wie man vom Raum aus auf die Wand schaut.
+  Beispiel: rechte obere Ecke 2 cm nach unten → `GASLogo-WarpA-R` = `0, -2, 0, 0`.
+- Durch die drei Punkte einer Kante läuft eine monotone kubische Kurve: Sie geht genau durch alle drei Punkte, hat in der Mitte keinen Knick und schwingt nicht über.
+  Stehen links und Mitte auf 0, bleibt die linke Hälfte also exakt, wo sie ist. Zwischen Ober- und Unterkante wird linear überblendet.
+- Alles 0 = keine Korrektur.
+- Wirkt nur im Bypass-Pfad (`GASLogo-BypassWarp` = True). Dafür ist das `PlaneMesh` in `Viewports-Rendering-GAS5-Logo` mit `Tessellation` 32 × 4 unterteilt.
+- IOBoxen im Block „GAS Logo Layer“ unter den Center-Bindings (ab ca. x 2320, y 1720), InOut wie die anderen Logo-Keys.
+- Vorgehen: zuerst `Logo Center` passend setzen, dann die Ecken korrigieren, die Mitte nur bei sichtbarer Krümmung.
+
 Bekannt bzw. vor Ort zu prüfen:
 - Sitzt das ungewarpte Logo leicht versetzt zum gewarpten Hintergrund, mit `Logo Center A/B` nachziehen.
   Der Warp verschiebt das Bild teils global, der Bypass folgt nur der 3D-Kalibrierung.
@@ -76,6 +95,7 @@ Bekannt bzw. vor Ort zu prüfen:
 | `GASLogo-CenterA` | Vector2 | Logomitte Wand A (x, y), Standard 24,02 / 4,65 |
 | `GASLogo-CenterB` | Vector2 | Logomitte Wand B (x, y), Standard 24,02 / 4,65 |
 | `GASLogo-BypassWarp` | Bool | True (Standard) = Logo ungewarpt ins Fenster, False = Logo durch den Warp |
+| `GASLogo-WarpA-L/M/R`, `GASLogo-WarpB-L/M/R` | Vector4 | Formkorrektur des Logos im Bypass-Pfad, (oben x, oben y, unten x, unten y) in cm, siehe oben |
 
 Alle Bindings sind `InOut`: Die IOBoxen im Patch schreiben ebenfalls nach Redis.
 
@@ -105,7 +125,7 @@ Diese IOBoxen sind Startwerte der Redis-Channels (`GASLogo-Width`, `GASLogo-Cent
 Weitere Parameter am Shader-Node (im Inspektor oder als Pin einblenden): `Enable A/B`, `Region A/B`, `Wall ZA/ZB`,
 `Plane Tolerance`, `Use Normals`, `Mirror X` (falls das Logo spiegelverkehrt erscheint), `SRGB To Linear`, `Depth Bias`, `Draw Logo`.
 
-`GASLogoOverlayShader` (in `Viewports-Rendering-GAS5-Logo`, Fenster-Schleife): `Mirror X`, `Enable A/B`, `Wall ZA/ZB`, `Gamma`.
+`GASLogoOverlayShader` (in `Viewports-Rendering-GAS5-Logo`, Fenster-Schleife): `Mirror X`, `Enable A/B`, `Wall ZA/ZB`, `Gamma`, `Warp Left/Middle/Right A/B`.
 Breite und Mitten kommen über die Eingänge `Logo Width` / `Logo Center A` / `Logo Center B` aus denselben IOBoxen wie oben.
 
 

@@ -34,6 +34,17 @@ shader GASLogoOverlay_DrawFX : VS_PS_Base
     // Farbangleich an den gewarpten Pfad: 1 = unveraendert, 2.2 = dunkler, 0.4545 = heller
     stage float Gamma = 1.0;
 
+    // Formkorrektur je Wand: drei Stuetzpunkte links / Mitte / rechts an Ober- und Unterkante des Logos.
+    // Je Punkt (oben x, oben y, unten x, unten y) in Zentimetern auf der Wand, x = nach rechts (vom Raum aus gesehen), y = nach oben.
+    // Durch die drei Punkte einer Kante laeuft eine glatte Kurve ohne Ueberschwingen, senkrecht wird linear ueberblendet.
+    // Alles 0 = keine Korrektur. Braucht ein unterteiltes PlaneMesh (Tessellation z. B. 32, 4).
+    stage float4 WarpLeftA = float4(0, 0, 0, 0);
+    stage float4 WarpMiddleA = float4(0, 0, 0, 0);
+    stage float4 WarpRightA = float4(0, 0, 0, 0);
+    stage float4 WarpLeftB = float4(0, 0, 0, 0);
+    stage float4 WarpMiddleB = float4(0, 0, 0, 0);
+    stage float4 WarpRightB = float4(0, 0, 0, 0);
+
     // Kalibrierte Projektorkamera (dieselben Matrizen wie die Szenen-RenderView des Projektors)
     stage float4x4 ProjectorView;
     stage float4x4 ProjectorProjection;
@@ -41,7 +52,38 @@ shader GASLogoOverlay_DrawFX : VS_PS_Base
     stream float2 LogoUV;
     stream float4 ProjectorClip;
 
-    // Mesh: PlaneMesh (Size 1, Normal UpZ, Generate Back Face). Vorderseite = Wand A, Rueckseite = Wand B.
+    // Versatz in Metern (x nach rechts, y nach oben) fuer die lokale Logoposition (-0.5..0.5).
+    // Monotone kubische Kurve durch links / Mitte / rechts (Fritsch-Carlson): geht durch alle drei Punkte,
+    // ohne Knick in der Mitte und ohne Ueberschwingen. Links und Mitte 0 = linke Haelfte bleibt exakt, wo sie ist.
+    float2 WarpOffset(float2 local, float4 l, float4 m, float4 r)
+    {
+        float s = saturate(local.x + 0.5);  // 0 = links, 1 = rechts
+        float t = saturate(local.y + 0.5);  // 0 = unten, 1 = oben
+
+        float4 d0 = m - l;  // Steigung linke Haelfte (pro Haelfte)
+        float4 d1 = r - m;  // Steigung rechte Haelfte
+        // Steigung in der Mitte: harmonisches Mittel bei gleichem Vorzeichen, sonst 0 (kein Ueberschwingen)
+        float4 same = step(1e-9, d0 * d1);
+        float4 tm = same * 2.0 * d0 * d1 / ((d0 + d1) * same + (1.0 - same));
+
+        bool rightHalf = s > 0.5;
+        float u = rightHalf ? s * 2.0 - 1.0 : s * 2.0;
+        float4 p0 = rightHalf ? m : l;
+        float4 p1 = rightHalf ? r : m;
+        float4 t0 = rightHalf ? tm : d0;
+        float4 t1 = rightHalf ? d1 : tm;
+
+        // kubische Hermite-Basis
+        float u2 = u * u;
+        float u3 = u2 * u;
+        float4 edge = p0 * (2.0 * u3 - 3.0 * u2 + 1.0) + t0 * (u3 - 2.0 * u2 + u)
+                    + p1 * (-2.0 * u3 + 3.0 * u2) + t1 * (u3 - u2);
+
+        // edge = (oben x, oben y, unten x, unten y) in cm
+        return lerp(edge.zw, edge.xy, t) * 0.01;
+    }
+
+    // Mesh: PlaneMesh (Size 1, Normal UpZ, Generate Back Face, Tessellation z. B. 32, 4). Vorderseite = Wand A, Rueckseite = Wand B.
     // World = dieselbe Transformation wie der QuadRenderer, der die Projektortextur ins Fenster zeichnet.
     override stage void VSMain()
     {
@@ -58,7 +100,10 @@ shader GASLogoOverlay_DrawFX : VS_PS_Base
         float aspect = texH > 0 ? (float)texW / (float)texH : 1.0;
         float2 size = float2(LogoWidth, LogoWidth / aspect);
 
-        float3 wallPos = float3(center.x + side * local.x * size.x, center.y + local.y * size.y, wallZ);
+        float2 warp = wallB ? WarpOffset(local, WarpLeftB, WarpMiddleB, WarpRightB)
+                            : WarpOffset(local, WarpLeftA, WarpMiddleA, WarpRightA);
+        float2 m = local * size + warp;  // Meter relativ zur Logomitte, x nach rechts, y nach oben
+        float3 wallPos = float3(center.x + side * m.x, center.y + m.y, wallZ);
         float4 clip = mul(mul(float4(wallPos, 1), ProjectorView), ProjectorProjection);
         streams.ProjectorClip = clip;
 
