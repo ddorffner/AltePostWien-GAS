@@ -27,8 +27,8 @@ if not exist "%DEST_PATH%" (
 echo Starting copy operation...
 robocopy "%SOURCE_PATH%" "%DEST_PATH%" *__Tags.xml /S /NDL /NP /R:3 /W:1
 
-:: Check the result
-if %ERRORLEVEL% LEQ 1 (
+:: Check the result (robocopy: 0-7 = success, 8+ = real errors; 2/3 = extra files in destination)
+if %ERRORLEVEL% LEQ 7 (
     echo.
     echo Copy operation completed successfully!
 ) else (
